@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة فندق الموج</title>
+
+    <!-- Local Fonts and Icons -->
+    <link rel="stylesheet" href="css/fonts.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <style>
+        @media print {
+
+            /* 1. Global Page Reset */
+            html,
+            body {
+                background: white !important;
+                height: auto !important;
+                overflow: visible !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* 2. Hide Non-Print UI Elements (Sidebar, Header, Actions, etc.) */
+            .sidebar,
+            .top-header,
+            .actions,
+            .btn-primary,
+            .icon-btn,
+            nav,
+            .user-profile,
+            .modal-actions,
+            .close-btn,
+            #notification-sound,
+            .notification-wrapper,
+            .document-controls,
+            .date-filter button,
+            .date-filter input,
+            #room-filter-select,
+            #booking-search,
+            #guest-search,
+            #room-stats-bar {
+                display: none !important;
+            }
+
+            /* 3. Containers Reset - Allow flow */
+            .app-container,
+            .main-content,
+            #content-area {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                position: static !important;
+                overflow: visible !important;
+            }
+
+            /* 4. Sections Logic: Hide all, Show Active */
+            .view-section {
+                display: none !important;
+            }
+
+            .view-section.active {
+                display: block !important;
+                position: static !important;
+                /* Let it flow in the page */
+            }
+
+            /* 5. Modals Logic: Hide normal modals, Show Active/Open Modals */
+            /* If a modal is open, we assume the user wants to print the modal content. */
+            /* We position it absolutely at top to cover the 'active' background section if needed, 
+               or relies on white background to mask it. */
+            .modal {
+                display: none !important;
+            }
+
+            /* If a modal is visible (not hidden) */
+            .modal:not(.hidden) {
+                display: block !important;
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                background: white !important;
+                z-index: 99999;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .modal:not(.hidden) .modal-content {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            /* 6. Formatting Corrections for specific headers */
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 20px;
+                border-bottom: 2px solid #000;
+                padding-bottom: 10px;
+            }
+
+            .print-header h1 {
+                font-size: 24pt !important;
+                margin: 0;
+            }
+
+            .print-header h2 {
+                font-size: 18pt !important;
+                margin: 5px 0;
+                color: #333;
+            }
+
+            .print-header p {
+                font-size: 12pt !important;
+                margin: 0;
+            }
+
+            /* Stats Grid Compact */
+            .stats-grid {
+                display: flex !important;
+                flex-wrap: wrap;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+                page-break-inside: avoid;
+            }
+
+            .stat-card {
+                border: 1px solid #ccc;
+                box-shadow: none !important;
+                background: #fff !important;
+                flex: 1;
+                min-width: 150px;
+            }
+
+            .stat-card .icon-box {
+                display: none !important;
+            }
+
+            /* Tables */
+            .table-container {
+                box-shadow: none !important;
+                max-height: none !important;
+                overflow: visible !important;
+                margin: 0 !important;
+            }
+
+            table {
+                width: 100% !important;
+                border: 1px solid #000;
+                border-collapse: collapse;
+                font-size: 10pt !important;
+            }
+
+            th,
+            td {
+                border: 1px solid #000 !important;
+                padding: 6px !important;
+                text-align: center !important;
+                color: #000 !important;
+            }
+
+            th {
+                background-color: #f0f0f0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            /* Specific Table Columns Visibility */
+            /* Hide last action column generally */
+            table th:last-child,
+            table td:last-child {
+                display: none;
+            }
+
+            /* Show last column for Revenue Report (as requested previously) */
+            #reports table th:last-child,
+            #reports table td:last-child {
+                display: table-cell !important;
+            }
+
+            /* Column Sizing for Reports */
+            #reports table th:nth-child(1),
+            #reports table td:nth-child(1) {
+                width: 22%;
+            }
+
+            /* Country */
+            #guests table th:nth-child(6),
+            #guests table td:nth-child(6) {
+                width: 12%;
+            }
+
+            /* Check-in */
+            #guests table th:nth-child(7),
+            #guests table td:nth-child(7) {
+                width: 12%;
+            }
+
+            /* Check-out */
+            #guests table th:nth-child(8),
+            #guests table td:nth-child(8) {
+                width: 6%;
+            }
+
+            /* Nights */
+
+            /* Date/Name */
+
+            /* Hide section headers when printing */
+            .section-header {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="notification-sound"
+        src="data:audio/wav;base64,UklGRl9vT1dAVEZnuFNXTXAfAAAAAAQAJEIAAAABAAEARKwAAIhYAQACABAAZGF0YT"></audio>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand" style="justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <img src="images/logo.jpg" alt="شعار فندق الموج" style="width: 40px; height: 40px;">
+                    <h1>فندق الموج</h1>
+                </div>
+
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-link active" data-target="dashboard">
+                    <span class="material-symbols-rounded">dashboard</span>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="#rooms" class="nav-link" data-target="rooms">
+                    <span class="material-symbols-rounded">meeting_room</span>
+                    <span>الغرف</span>
+                </a>
+                <a href="#bookings" class="nav-link" data-target="bookings">
+                    <span class="material-symbols-rounded">book_online</span>
+                    <span>الحجوزات</span>
+                </a>
+                <a href="#guests" class="nav-link" data-target="guests">
+                    <span class="material-symbols-rounded">group</span>
+                    <span>الضيوف</span>
+                </a>
+                <a href="#reports" class="nav-link" data-target="reports">
+                    <span class="material-symbols-rounded">analytics</span>
+                    <span>التقارير</span>
+                </a>
+                <a href="#laundry" class="nav-link" data-target="laundry">
+                    <span class="material-symbols-rounded">local_laundry_service</span>
+                    <span>خدمات الغسيل</span>
+                </a>
+                <a href="#restaurant" class="nav-link" data-target="restaurant">
+                    <span class="material-symbols-rounded">restaurant_menu</span>
+                    <span>المطعم</span>
+                </a>
+
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar">
+                    <span class="material-symbols-rounded">person</span>
+                </div>
+                <div class="info">
+                    <span class="name">مدير النظام</span>
+                    <span class="role">Admin</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h2 id="page-title">لوحة التحكم</h2>
+                <div id="datetime-display" class="datetime-display">جاري التحميل...</div>
+                <div class="actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button class="icon-btn" onclick="app.handlers.toggleFullScreen()" title="ملء الشاشة">
+                        <span class="material-symbols-rounded" id="fullscreen-icon"
+                            style="font-size: 1.2rem;">fullscreen</span>
+                    </button>
+                    <button class="icon-btn" onclick="location.reload()" title="تحديث النظام">
+                        <span class="material-symbols-rounded">refresh</span>
+                    </button>
+                    <button class="icon-btn" onclick="app.handlers.closeApp()" title="إغلاق البرنامج">
+                        <span class="material-symbols-rounded" style="color: var(--danger);">power_settings_new</span>
+                    </button>
+
+                    <div class="notification-wrapper" style="position: relative;">
+                        <button class="icon-btn" onclick="app.handlers.toggleNotifications()">
+                            <span class="material-symbols-rounded">notifications</span>
+                            <span id="notification-badge" class="notification-badge hidden">0</span>
+                        </button>
+                        <!-- Dropdown -->
+                        <div id="notification-dropdown" class="notification-dropdown hidden">
+                            <div class="dropdown-header"
+                                style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>التنبيهات</span>
+                                <button onclick="app.handlers.clearAllNotifications()"
+                                    style="background: none; border: none; color: var(--danger); font-size: 0.75rem; cursor: pointer;">
+                                    حذف الجميع
+                                </button>
+                                <button onclick="app.playNotificationSound()" title="تجربة الصوت"
+                                    style="background: none; border: none; color: var(--primary); font-size: 0.75rem; cursor: pointer; margin-right: 10px;">
+                                    📢 تجربة
+                                </button>
+                            </div>
+                            <div id="notification-list" class="dropdown-content">
+                                <!-- Items injected here -->
+                                <div class="empty-state"
+                                    style="padding: 1rem; text-align: center; color: var(--text-secondary);">
+                                    لا توجد تنبيهات جديدة
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="icon-btn" id="settings-btn" onclick="app.handlers.openSettingsModal()">
+                        <span class="material-symbols-rounded">settings</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="view-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="icon-box blue">
+                                <span class="material-symbols-rounded">bed</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3>نسبة الإشغال</h3>
+                                <p class="value" id="stat-occupancy">0%</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon-box green">
+                                <span class="material-symbols-rounded">payments</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3>الإيرادات</h3>
+                                <p class="value" id="stat-revenue" dir="ltr">$0 <span
+                                        style="font-size: 0.6em; opacity: 0.8;">(0 د.ع)</span></p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon-box orange">
+                                <span class="material-symbols-rounded">login</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3>تسجيل دخول</h3>
+                                <p class="value" id="stat-checkins">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon-box purple">
+                                <span class="material-symbols-rounded">logout</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3>خروج متوقع</h3>
+                                <p class="value" id="stat-checkouts">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="section-actions" style="display: flex; gap: 1rem;">
+                        <button class="btn-primary" onclick="app.handlers.openNewBooking()">
+                            <span class="material-symbols-rounded">add</span>
+                            حجز جديد
+                        </button>
+
+                    </div>
+                </section>
+
+                <!-- Rooms Section -->
+                <section id="rooms" class="view-section hidden">
+                    <div class="section-header">
+                        <h3>إدارة الغرف</h3>
+                        <div id="room-stats-bar" style="display: flex; gap: 1rem; font-size: 0.9rem;"></div>
+                        <select id="room-filter-select" onchange="app.currentRoomFilter=this.value; app.renderRooms();"
+                            style="padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem; font-family: inherit; margin-left: auto; font-size: 0.85rem; width: 140px; cursor: pointer;">
+                            <option value="all">عرض الكل</option>
+                            <option value="Available">متاحة</option>
+                            <option value="Occupied">مشغولة</option>
+                            <option value="Cleaning">تنظيف</option>
+                        </select>
+                        <button class="btn-primary" onclick="app.handlers.openAddRoom()">
+                            <span class="material-symbols-rounded">add</span>
+                            إضافة غرفة
+                        </button>
+                    </div>
+                    <div class="rooms-grid">
+                        <!-- Rooms will be injected here via JS -->
+                        <div class="empty-state">جاري تحميل الغرف...</div>
+                    </div>
+                </section>
+
+                <!-- Bookings Section -->
+                <section id="bookings" class="view-section hidden">
+                    <div class="section-header">
+                        <h3>سجل الحجوزات</h3>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" id="booking-search" placeholder="بحث باسم الضيف..."
+                                oninput="app.renderBookings()"
+                                style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem; width: 200px; font-size: 0.9rem;">
+                            <button class="btn-primary" onclick="app.handlers.openNewBooking()">
+                                <span class="material-symbols-rounded">add</span>
+                                حجز جديد
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الحجز</th>
+                                    <th>الضيف</th>
+                                    <th>الغرفة</th>
+                                    <th>الوصول</th>
+                                    <th>المغادرة</th>
+                                    <th>عدد الليالي</th>
+                                    <th>السعر الإجمالي</th>
+                                    <th>خيارات الطعام</th>
+                                    <th>حالة الدفع</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-list">
+                                <!-- Bookings injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Guests Section -->
+                <section id="guests" class="view-section hidden">
+                    <div class="print-header"
+                        style="display: none; text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #000; padding-bottom: 1rem;">
+                        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">فندق الموج</h1>
+                        <h2 style="font-size: 1.5rem; color: #555;">قائمة الضيوف</h2>
+                    </div>
+
+                    <div class="section-header">
+                        <h3>قائمة الضيوف</h3>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" id="guest-search" placeholder="بحث باسم الضيف..."
+                                oninput="app.renderGuests()"
+                                style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem; width: 200px; font-size: 0.9rem;">
+
+                            <button class="btn-primary" onclick="window.print()">
+                                <span class="material-symbols-rounded">print</span>
+                                طباعة
+                            </button>
+                            <button class="btn-primary" onclick="app.handlers.openAddGuest()">
+                                <span class="material-symbols-rounded">person_add</span>
+                                إضافة ضيف
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>رقم الغرفة</th>
+                                    <th>سعر الغرفة</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>البلد</th>
+                                    <th>تاريخ الدخول</th>
+                                    <th>تاريخ المغادرة</th>
+                                    <th>عدد الليالي</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guests-list">
+                                <!-- Guests injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Reports Section -->
+                <section id="reports" class="view-section hidden">
+                    <!-- Print Only Header -->
+                    <div class="print-header"
+                        style="display: none; text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #000; padding-bottom: 1rem;">
+                        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">فندق الموج</h1>
+                        <h2 style="font-size: 1.5rem; color: #555;">تقرير الإيرادات</h2>
+                        <p id="print-date" style="margin-top: 0.5rem;"></p>
+                    </div>
+
+                    <div class="section-header">
+                        <h3>تقارير الإيرادات</h3>
+                        <div class="date-filter"
+                            style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                            <div style="display: flex; gap: 0.5rem; flex: 1; align-items: center;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <input type="date" id="report-start-date" class="form-control"
+                                        style="padding: 0.4rem;">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <input type="date" id="report-end-date" class="form-control"
+                                        style="padding: 0.4rem;">
+                                </div>
+                                <button class="btn-primary" onclick="app.renderReports()"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem; white-space: nowrap;">
+                                    عرض الفترة
+                                </button>
+                            </div>
+
+                            <button class="btn-primary" onclick="app.handlers.exportReportsToCSV()"
+                                style="padding: 0.5rem 1rem; font-size: 0.9rem; background-color: var(--success); margin-right: 0.5rem;">
+                                <span class="material-symbols-rounded" style="font-size: 1.1rem;">table_view</span>
+                                تصدير Excel
+                            </button>
+                            <button class="btn-primary" onclick="window.print()"
+                                style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                <span class="material-symbols-rounded" style="font-size: 1.1rem;">print</span>
+                                طباعة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 2rem;">
+                        <div class="stat-card">
+                            <div class="icon-box green">
+                                <span class="material-symbols-rounded">attach_money</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3>إيرادات اليوم</h3>
+                                <p class="value" id="report-daily" dir="ltr">$0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon-box blue">
+                                <span class="material-symbols-rounded">calendar_month</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3>إيرادات الشهر</h3>
+                                <p class="value" id="report-monthly" dir="ltr">$0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon-box purple">
+                                <span class="material-symbols-rounded">الحسابات</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3>الإجمالي الكلي</h3>
+                                <p class="value" id="report-total" dir="ltr">$0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <h3>تفاصيل الايرادات</h3>
+                        <table style="margin-top: 1rem;">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>عدد الحجوزات</th>
+                                    <th>الإيرادات ($)</th>
+                                    <th>الإيرادات (د.ع)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-list">
+                                <!-- Report rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="laundry" class="view-section hidden">
+                    <div class="section-header">
+                        <h2>خدمات الغسيل</h2>
+                        <div id="laundry-stats" class="stats-bar"
+                            style="display: flex; gap: 1rem; margin-right: auto; margin-left: 1rem;"></div>
+                        <button class="btn-primary" onclick="app.handlers.openLaundryReportModal()"
+                            style="margin-left: 0.5rem;" title="تقرير الإيرادات">
+                            <span class="material-symbols-rounded">assessment</span>
+                            التقارير
+                        </button>
+                        <button class="btn-primary" onclick="app.handlers.openLaundryModal()">
+                            <span class="material-symbols-rounded">add</span>
+                            طلب جديد
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>رقم الغرفة</th>
+                                    <th>العناصر</th>
+                                    <th>السعر</th>
+                                    <th>الحالة</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="laundry-list">
+                                <!-- Laundry items will be rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Restaurant Section -->
+                <section id="restaurant" class="view-section hidden">
+                    <div class="section-header">
+                        <h2>المطعم</h2>
+                        <div id="restaurant-stats" class="stats-bar"
+                            style="display: flex; gap: 1rem; margin-right: auto; margin-left: 1rem;"></div>
+                        <button class="btn-primary" onclick="app.handlers.openRestaurantReportModal()"
+                            style="margin-left: 0.5rem; background-color: #000080;">
+                            <span class="material-symbols-rounded">assessment</span>
+                            التقارير
+                        </button>
+                        <button class="btn-primary" onclick="app.handlers.openRestaurantModal()">
+                            <span class="material-symbols-rounded">add</span>
+                            طلب جديد
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>رقم الغرفة</th>
+                                    <th>اسم الضيف</th>
+                                    <th>الوجبات</th>
+                                    <th>السعر</th>
+                                    <th>الحالة</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="restaurant-list">
+                                <!-- Restaurant items will be rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Installment Plan Modal -->
+
+
+    <!-- Payment Modal -->
+
+
+    <div id="booking-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>حجز جديد</h3>
+                <button class="icon-btn" onclick="app.handlers.closeModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <form id="booking-form">
+                <input type="hidden" name="bookingId">
+                <div class="form-group">
+                    <label>اسم الضيف</label>
+                    <input type="text" name="guestName" required placeholder="أدخل اسم الضيف">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" name="guestPhone" placeholder="07xxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>البلد</label>
+                    <input type="text" name="guestCountry" placeholder="العراق">
+                </div>
+                <div class="form-group">
+                    <label>خيارات الطعام</label>
+                    <select name="foodOption">
+                        <option value="None">بدون طعام</option>
+                        <option value="Breakfast">إفطار صباحي</option>
+                        <option value="FullBoard">وجبات كاملة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>رقم الغرفة</label>
+                    <select name="roomId" required id="room-select">
+                        <!-- Options filled by JS -->
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>تاريخ الوصول</label>
+                        <input type="date" name="checkIn" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ المغادرة</label>
+                        <input type="date" name="checkOut" required>
+                    </div>
+                </div>
+                <!-- Price Display -->
+                <div class="form-group"
+                    style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; margin-top: 1rem; border: 1px solid var(--border);">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <label style="color: var(--text-secondary); margin:0;">سعر الليلة:</label>
+                        <input type="number" name="nightlyPrice" id="nightly-price-input"
+                            style="width: 120px; padding: 0.4rem; border: 1px solid var(--border); border-radius: 0.4rem;"
+                            placeholder="0">
+                        <select id="currency-select"
+                            style="width: 80px; padding: 0.4rem; border: 1px solid var(--border); border-radius: 0.4rem;">
+                            <option value="USD">دولار</option>
+                            <option value="IQD">د.ع</option>
+                        </select>
+                    </div>
+                    <div style="text-align: left; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;"
+                        id="price-iqd-hint">
+                        - د.ع
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label style="font-weight: bold; display: block; margin-bottom: 0.3rem;">استلام المبلغ
+                            (واصل)؟</label>
+                        <select name="paymentStatus" id="payment-status-select"
+                            style="width: 100%; padding: 0.4rem; border: 1px solid var(--border); border-radius: 0.4rem;">
+                            <option value="unpaid">لا (غير واصل)</option>
+                            <option value="paid">نعم (واصل)</option>
+                        </select>
+                    </div>
+
+
+                    <div
+                        style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 0.5rem;">
+                        <span style="font-weight: bold;">الإجمالي المتوقع:</span>
+                        <span id="total-price" style="color: var(--primary); font-weight: bold;">-</span>
+                    </div>
+
+
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="app.handlers.closeModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ الحجز</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="room-modal" class="modal hidden">
+        <!-- ... existing room modal ... -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة غرفة جديدة</h3>
+                <button class="icon-btn" onclick="app.handlers.closeRoomModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <form id="room-form">
+                <div class="form-group">
+                    <label>رقم الغرفة</label>
+                    <input type="number" name="roomNumber" required placeholder="مثال: 105">
+                </div>
+                <div class="form-group">
+                    <label>النوع</label>
+                    <select name="type" required>
+                        <option value="Single">فردية (Single)</option>
+                        <option value="Double">مزدوجة (Double)</option>
+                        <option value="Twin">ثنائية (Twin)</option>
+                        <option value="Triple">ثلاثية (Triple)</option>
+                        <option value="Suite">جناح (Suite)</option>
+                    </select>
+                </div>
+                <!-- Price Field Removed as per user request -->
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select name="status" required>
+                        <option value="Available">متاحة (Available)</option>
+                        <option value="Occupied">مشغولة (Occupied)</option>
+                        <option value="Cleaning">تنظيف (Cleaning)</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="app.handlers.closeRoomModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ الغرفة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="guest-modal" class="modal hidden">
+        <!-- ... existing guest modal ... -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة ضيف جديد</h3>
+                <button class="icon-btn" onclick="app.handlers.closeGuestModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <form id="guest-form">
+                <input type="hidden" name="id">
+                <div class="form-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" name="name" required placeholder="اسم الضيف">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" name="phone" placeholder="05xxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>البلد</label>
+                    <input type="text" name="country" placeholder="السعودية">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="app.handlers.closeGuestModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="laundry-report-modal" class="modal hidden">
+        <div class="modal-content" style="width: 95%; max-width: 1600px;">
+            <div class="modal-header">
+                <h3>تقرير إيرادات الغسيل</h3>
+                <div style="display: flex; gap: 0.5rem; margin-right: auto;">
+                    <button class="icon-btn" onclick="app.handlers.printLaundryReport()" title="طباعة">
+                        <span class="material-symbols-rounded">print</span>
+                    </button>
+                    <button class="icon-btn" onclick="app.handlers.closeLaundryReportModal()" title="إغلاق">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="date-filter-controls"
+                style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-end;">
+                <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                    <label>من تاريخ</label>
+                    <input type="date" id="laundry-report-start">
+                </div>
+                <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="laundry-report-end">
+                </div>
+                <button class="btn-primary" onclick="app.handlers.filterLaundryReport()">
+                    <span class="material-symbols-rounded">filter_list</span>
+                    عنصر تصفية
+                </button>
+            </div>
+
+            <div id="laundry-report-stats" class="stats-grid" style="margin-bottom: 1.5rem;">
+                <div class="stat-card">
+                    <div class="icon-box blue">
+                        <span class="material-symbols-rounded">list_alt</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>عدد الطلبات</h3>
+                        <p class="value" id="laundry-report-count">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon-box green">
+                        <span class="material-symbols-rounded">attach_money</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>الإجمالي ($)</h3>
+                        <p class="value" id="laundry-report-total-usd" dir="ltr">$0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon-box purple">
+                        <span class="material-symbols-rounded">payments</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3>الإجمالي (د.ع)</h3>
+                        <p class="value" id="laundry-report-total-iqd" dir="ltr">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container" style="max-height: 500px; overflow-y: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align: right; padding: 0.75rem; border-bottom: 2px solid var(--border);">
+                                التاريخ</th>
+                            <th style="text-align: right; padding: 0.75rem; border-bottom: 2px solid var(--border);">رقم
+                                الغرفة</th>
+                            <th style="text-align: right; padding: 0.75rem; border-bottom: 2px solid var(--border);">
+                                التفاصيل</th>
+                            <th style="text-align: left; padding: 0.75rem; border-bottom: 2px solid var(--border);">
+                                السعر</th>
+                            <th style="text-align: center; padding: 0.75rem; border-bottom: 2px solid var(--border);">
+                                العملة</th>
+                            <th style="text-align: center; padding: 0.75rem; border-bottom: 2px solid var(--border);">
+                                الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="laundry-report-list">
+                        <!-- Report rows will be rendered here -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-primary"
+                    onclick="app.handlers.closeLaundryReportModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restaurant Report Modal -->
+    <div id="restaurant-report-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 1200px;">
+            <div class="modal-header">
+                <h3>تقارير المطعم</h3>
+                <button class="icon-btn" onclick="app.handlers.closeRestaurantReportModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <div class="report-filters" style="display: flex; justify-content: center; gap: 1rem;">
+                <div class="form-group">
+                    <label>من تاريخ</label>
+                    <input type="date" id="restaurant-report-start" style="width: 150px;">
+                </div>
+                <div class="form-group">
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="restaurant-report-end" style="width: 150px;">
+                </div>
+                <div class="form-group">
+                    <label style="visibility: hidden;">إجراءات</label>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; height: 38px;">
+                        <button class="btn-primary" onclick="app.handlers.filterRestaurantReports()">عرض</button>
+                        <button class="icon-btn" onclick="window.print()" title="طباعة"
+                            style="background: none; border: none; padding: 0.5rem; display: flex; align-items: center;">
+                            <span class="material-symbols-rounded"
+                                style="font-size: 1.5rem; color: var(--text-color);">print</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="restaurant-report-summary" class="stats-grid"
+                style="grid-template-columns: repeat(3, 1fr); margin-bottom: 1.5rem;">
+                <!-- Filled by JS -->
+            </div>
+
+            <div class="table-container printable">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>رقم الغرفة / اسم الزبون</th>
+                            <th>التفاصيل</th>
+                            <th>السعر</th>
+                            <th>العملة</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="restaurant-report-list">
+                        <!-- Report rows will be rendered here -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-primary"
+                    onclick="app.handlers.closeRestaurantReportModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div id="laundry-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>طلب غسيل جديد</h3>
+                <button class="icon-btn" onclick="app.handlers.closeLaundryModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <form id="laundry-form">
+                <input type="hidden" name="id">
+                <div class="form-group">
+                    <label>الغرفة (مشغولة فقط)</label>
+                    <select name="roomId" required id="laundry-room-select">
+                        <!-- Filled by JS -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>تفاصيل الملابس</label>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <select id="laundry-item-select" style="flex: 2;">
+                            <option value="">اختر نوع الملابس...</option>
+                            <option value="بدلة">بدلة</option>
+                            <option value="دشداشة">دشداشة</option>
+                            <option value="قميص">قميص</option>
+                            <option value="بنطلون">بنطلون</option>
+                            <option value="سروال">سروال</option>
+                            <option value="تيشيرت">تيشيرت</option>
+                            <option value="عباءة">عباءة</option>
+                            <option value="ملابس داخلية">ملابس داخلية</option>
+                            <option value="شماغ">شماغ</option>
+                            <option value="حجاب">حجاب</option>
+                            <option value="بطانية">بطانية</option>
+                            <option value="اخرى">اخرى</option>
+                        </select>
+                        <select id="laundry-service-select" style="flex: 1;">
+                            <option value="غسيل وكوي">غسيل وكوي</option>
+                            <option value="غسيل">غسيل</option>
+                            <option value="كوي">كوي</option>
+                        </select>
+                        <input type="number" id="laundry-item-price" placeholder="سعر القطعة" style="width: 100px;">
+                        <input type="number" id="laundry-item-qty" placeholder="العدد" min="1" style="width: 80px;">
+                        <button type="button" class="btn-primary" onclick="app.handlers.addLaundryItem()"
+                            style="padding: 0.5rem 1rem;">إضافة</button>
+                    </div>
+                    <textarea name="items" id="laundry-items-text" rows="3" placeholder="التفاصيل ستظهر هنا..." required
+                        style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>التكلفة</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="number" name="price" required placeholder="0" style="flex: 1;">
+                        <select name="currency" style="width: 100px;">
+                            <option value="IQD">د.ع</option>
+                            <option value="USD">دولار ($)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select name="status" required>
+                        <option value="Received">تم الاستلام (Received)</option>
+                        <option value="Washing">جاري الغسيل (Washing)</option>
+                        <option value="Ready">جاهز (Ready)</option>
+                        <option value="Delivered">تم التسليم (Delivered)</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="app.handlers.closeLaundryModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ الطلب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Restaurant Modal -->
+    <div id="restaurant-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>طلب مطعم جديد</h3>
+                <button class="icon-btn" onclick="app.handlers.closeRestaurantModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <form id="restaurant-form">
+                <input type="hidden" name="id">
+                <div class="form-group">
+                    <label>الغرفة (مشغولة فقط)</label>
+                    <input list="restaurant-room-list" name="roomId" required id="restaurant-room-select"
+                        placeholder="ابحث برقم الغرفة أو اسم النزيل..." autocomplete="off"
+                        style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem;">
+                    <datalist id="restaurant-room-list">
+                        <!-- Filled by JS -->
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>تفاصيل الوجبة</label>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <select id="restaurant-item-name" style="width: 200px;">
+                            <option value="فطور">فطور</option>
+                            <option value="غداء">غداء</option>
+                            <option value="عشاء">عشاء</option>
+                        </select>
+                        <select id="restaurant-item-price" style="width: 140px;">
+                            <option value="15000">15,000 د.ع</option>
+                            <option value="10">10 $</option>
+                        </select>
+                        <input type="number" id="restaurant-item-qty" placeholder="عدد الاشخاص" min="1"
+                            style="width: 140px;">
+                        <button type="button" class="btn-primary" onclick="app.handlers.addRestaurantItem()"
+                            style="padding: 0.5rem 1rem;">إضافة</button>
+                    </div>
+                    <textarea name="items" id="restaurant-items-text" rows="3" placeholder="التفاصيل ستظهر هنا..."
+                        required
+                        style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>التكلفة الاجمالية</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="number" name="price" required placeholder="0" style="flex: 1;">
+                        <select name="currency" style="width: 100px;">
+                            <option value="IQD">د.ع</option>
+                            <option value="USD">دولار ($)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select name="status" required>
+                        <option value="Pending">قيد الانتظار (Pending)</option>
+                        <option value="Cooking">جاري التحضير (Cooking)</option>
+                        <option value="Served">تم التقديم (Served)</option>
+                        <option value="Paid">تم الدفع (Paid)</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="app.handlers.closeRestaurantModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ الطلب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div style="margin-bottom: 2rem;">
+                <img src="images/logo.jpg" alt="شعار فندق الموج"
+                    style="width: 80px; height: 80px; margin-bottom: 1rem;">
+                <h2>فندق الموج</h2>
+                <p style="color: var(--text-secondary);">يرجى اختيار نوع المستخدم</p>
+            </div>
+
+            <div id="role-selection" class="form-group">
+                <button class="btn-primary" onclick="app.handlers.requestAdminLogin()"
+                    style="width: 100%; margin-bottom: 1rem; padding: 1rem; font-size: 1.1rem; justify-content: center;">
+                    <span class="material-symbols-rounded">manage_accounts</span>
+                    مدير للنظام (Admin)
+                </button>
+                <button class="btn-text" onclick="app.handlers.requestReceptionLogin()"
+                    style="width: 100%; padding: 1rem; font-size: 1.1rem; justify-content: center; border: 1px solid var(--border); border-radius: 0.5rem;">
+                    <span class="material-symbols-rounded">book_online</span>
+                    موظف حجوزات (Reception)
+                </button>
+            </div>
+
+            <div id="admin-login-form" class="hidden" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>كلمة مرور المدير</label>
+                    <input type="password" id="admin-password" placeholder="أدخل كلمة المرور"
+                        style="text-align: center;">
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="btn-text" onclick="app.handlers.cancelLogin()" style="flex: 1;">إلغاء</button>
+                    <button class="btn-primary" onclick="app.handlers.submitAdminLogin()" style="flex: 1;">دخول</button>
+                </div>
+            </div>
+
+            <div id="reception-login-form" class="hidden" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>كلمة مرور الاستقبال</label>
+                    <input type="password" id="reception-password" placeholder="أدخل كلمة المرور"
+                        style="text-align: center;">
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="btn-text" onclick="app.handlers.cancelLogin()" style="flex: 1;">إلغاء</button>
+                    <button class="btn-primary" onclick="app.handlers.submitReceptionLogin()"
+                        style="flex: 1;">دخول</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Setup Password Modal (New) -->
+    <div id="setup-modal" class="modal hidden" style="z-index: 2002;">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div style="margin-bottom: 2rem;">
+                <span class="material-symbols-rounded" style="font-size: 4rem; color: var(--warning);">lock_reset</span>
+                <h2 style="margin-top: 1rem;">تعيين كلمة مرور</h2>
+                <p style="color: var(--text-secondary); margin-top: 0.5rem;">يرجى تعيين كلمة مرور للمدير للمتابعة</p>
+            </div>
+
+            <form id="setup-form">
+                <div class="form-group">
+                    <label>كلمة المرور الجديدة</label>
+                    <input type="password" name="newPassword" id="setup-new-password" required minlength="4"
+                        placeholder="أدخل كلمة المرور..." style="text-align: center;">
+                </div>
+                <div class="form-group">
+                    <label>تأكيد كلمة المرور</label>
+                    <input type="password" name="confirmPassword" id="setup-confirm-password" required minlength="4"
+                        placeholder="أعد إدخال كلمة المرور..." style="text-align: center;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">حفظ
+                    ومتابعة</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إعدادات المدير</h3>
+                <button class="icon-btn" onclick="app.handlers.closeSettingsModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <form id="settings-form">
+                <div class="form-group">
+                    <label>اسم المدير</label>
+                    <input type="text" name="adminName" required>
+                </div>
+                <div class="form-group">
+                    <label>نوع المستخدم (الصلاحيات)</label>
+                    <select name="adminRole" required>
+                        <option value="Admin">مدير للنظام (Admin)</option>
+                        <option value="Reception">موظف حجوزات (Reception)</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                    <h4 style="margin-bottom: 1rem;">إدارة النسخ الاحتياطي</h4>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                        <button type="button" class="btn-text" onclick="app.handlers.downloadBackup()"
+                            style="border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="material-symbols-rounded">download</span>
+                            تحميل نسخة احتياطية
+                        </button>
+
+                        <input type="file" id="backup-upload" accept=".db" style="display: none;"
+                            onchange="app.handlers.restoreBackup(this)">
+                        <button type="button" class="btn-text"
+                            onclick="document.getElementById('backup-upload').click()"
+                            style="border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.5rem 1rem; color: var(--danger); display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="material-symbols-rounded">upload</span>
+                            استعادة نسخة
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                    <h4 style="margin-bottom: 1rem;">تغيير كلمة مرور المدير</h4>
+                    <div class="form-group">
+                        <label>كلمة المرور الحالية</label>
+                        <input type="password" name="currentPassword" placeholder="******">
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور الجديدة</label>
+                        <input type="password" name="newPassword" placeholder="******">
+                    </div>
+                    <div class="form-group">
+                        <label>تأكيد كلمة المرور الجديدة</label>
+                        <input type="password" name="confirmNewPassword" placeholder="******">
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                    <h4 style="margin-bottom: 1rem;">تعيين كلمة مرور الاستقبال</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                        اتركها فارغة إذا اردت الدخول المباشر.
+                    </p>
+                    <div class="form-group">
+                        <label>كلمة مرور الاستقبال الجديدة</label>
+                        <input type="password" name="newReceptionPassword" placeholder="******">
+                    </div>
+                    <div class="form-group"
+                        style="flex-direction: row; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="checkbox" name="removeReceptionPassword" id="remove-reception-password"
+                            style="width: auto; margin: 0;">
+                        <label for="remove-reception-password"
+                            style="margin: 0; font-weight: normal; font-size: 0.9rem;">إلغاء كلمة المرور (دخول
+                            مباشر)</label>
+                    </div>
+                </div>
+
+
+                <div class="modal-actions" style="justify-content: space-between;">
+                    <button type="button" class="btn-text" onclick="app.handlers.resetSystem()"
+                        style="color: var(--danger);">تصفير النظام بالكامل</button>
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="button" class="btn-text"
+                            onclick="app.handlers.closeSettingsModal()">إلغاء</button>
+                        <button type="submit" class="btn-primary">حفظ التغييرات</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <div id="designer-footer"
+        style="position: fixed; bottom: 10px; left: 10px; z-index: 1000; font-size: 0.9rem; color: #555; font-family: 'Cairo', sans-serif;">
+        تصميم زين العابدين ابو كلل
+    </div>
+
+    <script src="js/store.js"></script>
+    <script src="js/qrcode.min.js"></script>
+    <script src="js/app.js"></script>
+    <!-- QR Code Modal -->
+    <div id="qr-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div class="modal-header">
+                <h3>QR رمز الغرفة</h3>
+                <button class="icon-btn" onclick="app.handlers.closeQrModal()">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <div
+                style="padding: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <h2 id="qr-room-title" style="margin-bottom: 1rem; color: var(--primary);">غرفة -</h2>
+                <div id="qr-code-container" style="margin-bottom: 1rem; padding: 0.5rem; background: white;"></div>
+                <img id="qr-image" src="" alt="QR Code"
+                    style="width: 200px; height: 200px; margin-bottom: 1rem; border: 1px solid #eee; padding: 0.5rem; display: none;">
+                <p style="margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">امسح الرمز لفتح صفحة
+                    الطلبات</p>
+                <a id="qr-link" href="#" target="_blank"
+                    style="font-size: 0.8rem; color: var(--primary); text-decoration: none; word-break: break-all;"></a>
+            </div>
+            <div class="modal-actions" style="justify-content: center;">
+                <button type="button" class="btn-primary" onclick="app.handlers.printQrCode()">طباعة الرمز</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
+
+</html>

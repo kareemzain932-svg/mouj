@@ -1,0 +1,634 @@
+:root {
+    /* Colors - Marine Blue Theme */
+    --primary: #0284c7;
+    /* Sky 600 - Clear Sea */
+    --primary-dark: #0369a1;
+    /* Sky 700 - Deep Sea */
+    --background: #f0f9ff;
+    /* Sky 50  - Sea Foam */
+    --surface: #ffffff;
+    --text-main: #0c4a6e;
+    /* Sky 900 - Deep Ocean Text */
+    --text-secondary: #475569;
+    /* Slate 600 */
+    --border: #e0f2fe;
+    /* Sky 100 */
+
+    /* Status Colors */
+    --success: #059669;
+    /* Emerald 600 */
+    --warning: #d97706;
+    /* Amber 600 */
+    --danger: #dc2626;
+    /* Red 600 */
+    --info: #0ea5e9;
+    /* Sky 500 */
+
+    /* Layout */
+    --sidebar-width: 260px;
+    --header-height: 70px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--background);
+    color: var(--text-main);
+    direction: rtl;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app-container {
+    display: flex;
+    height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--text-main);
+    /* Deep Ocean Blue */
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    color: white;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: white;
+    /* White Brand */
+    margin-bottom: 2.5rem;
+    padding: 0 0.5rem;
+}
+
+.brand img {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.brand span {
+    font-size: 2rem;
+}
+
+.brand h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.nav-menu {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    color: rgba(255, 255, 255, 0.7);
+    /* Muted White */
+    text-decoration: none;
+    transition: all 0.2s;
+    font-weight: 600;
+}
+
+.nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.nav-link.active {
+    background-color: var(--primary);
+    /* Sky 600 */
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.user-profile .info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-profile .name {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.user-profile .role {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--background);
+}
+
+.top-header {
+    height: var(--header-height);
+    background-color: var(--primary);
+    border-bottom: 1px solid var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    color: white;
+    position: relative;
+}
+
+.datetime-display {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    /* Centering */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: auto;
+    margin: 0;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.top-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    padding: 0.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: 0.2s;
+}
+
+.icon-btn:hover {
+    background-color: #f1f5f9;
+    color: var(--text-main);
+}
+
+#content-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem;
+}
+
+/* Utils */
+.hidden {
+    display: none !important;
+}
+
+.view-section {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: 0.2s;
+}
+
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+}
+
+.btn-square {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    justify-content: center;
+    border-radius: 0.5rem;
+}
+
+
+/* Tables */
+.table-container {
+    background: var(--surface);
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+    /* Enable vertical scrolling */
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    /* Required for sticky to work well with borders sometimes, but collapse is usually fine. Let's stick to collapse but ensure th basackground */
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 1rem;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    /* Sticky Header */
+    position: sticky;
+    top: 0;
+    background-color: var(--surface);
+    z-index: 10;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* Print Styles */
+@media print {
+
+    .sidebar,
+    .top-header,
+    .btn-primary,
+    .icon-btn,
+    .user-profile,
+    #designer-footer,
+    nav {
+        display: none !important;
+    }
+
+    html,
+    body {
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+    }
+
+    .app-container {
+        height: auto !important;
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .main-content {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #content-area {
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        position: static !important;
+        display: block !important;
+    }
+
+    .section-header {
+        display: none !important;
+    }
+
+    /* Print Header Visuals */
+    .print-header {
+        display: block !important;
+        margin-bottom: 20px !important;
+        text-align: center;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+    }
+
+    .table-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+    }
+
+    table {
+        border: 1px solid #000;
+        width: 100% !important;
+        border-collapse: collapse;
+        table-layout: auto;
+        /* Allow autoizing to fit content */
+        margin-bottom: 1cm;
+    }
+
+    thead {
+        display: table-header-group;
+        /* Repeats header on new pages */
+    }
+
+    tbody {
+        display: table-row-group;
+    }
+
+    tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    th,
+    td {
+        border: 1px solid #000 !important;
+        color: black !important;
+        padding: 8px !important;
+        /* Compact padding */
+        font-size: 12pt !important;
+        /* Smaller text to fit more columns */
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: #f0f0f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    /* Cards Layout for Print */
+    .stats-grid {
+        display: flex !important;
+        flex-wrap: wrap;
+        /* Allow wrapping if needed */
+        justify-content: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        page-break-inside: avoid;
+    }
+
+    .stat-card {
+        border: 1px solid #000;
+        box-shadow: none;
+        flex: 1 1 auto;
+        /* Grow/shrink */
+        min-width: 150px;
+        padding: 0.5rem;
+    }
+
+    /* Ensure Active section is visible */
+    .view-section.active {
+        display: block !important;
+    }
+
+    /* Hide Actions Column in Print - General */
+    table th:last-child,
+    table td:last-child {
+        display: none !important;
+    }
+
+    /* Exception: if the last column is NOT 'Actions' (like Prices), you might need more specific selectors. 
+       Usually the last column in app tables is Actions (Edit/Delete). 
+       If some tables have data in last column, user might need to specify. 
+       For now, we assume last column is actions. */
+
+
+    /* Laundry Report Specifics */
+    body.printing-laundry-report * {
+        visibility: hidden;
+    }
+
+    body.printing-laundry-report #laundry-report-modal,
+    body.printing-laundry-report #laundry-report-modal * {
+        visibility: visible;
+    }
+
+    body.printing-laundry-report #laundry-report-modal {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: white !important;
+        z-index: 9999;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body.printing-laundry-report #laundry-report-modal .modal-content {
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body.printing-laundry-report .modal-header h3 {
+        font-size: 18pt !important;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    /* Hide UI elements in report */
+    body.printing-laundry-report button,
+    body.printing-laundry-report .close-btn,
+    body.printing-laundry-report .modal-actions {
+        display: none !important;
+    }
+}
+
+@page {
+    size: A4;
+    margin: 0.5cm;
+    /* Minimal margins */
+}
+
+/* Stats Badges */
+.stat-badge {
+    background-color: var(--primary);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.stat-badge span:first-child {
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+.stat-badge span:last-child {
+    font-weight: 700;
+}
+
+#login-modal .modal-content img {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Notifications */
+.notification-wrapper {
+    position: relative;
+    display: inline-flex;
+}
+
+.notification-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background-color: var(--danger);
+    color: white;
+    font-size: 0.6rem;
+    font-weight: bold;
+    min-width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    pointer-events: none;
+}
+
+.notification-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    width: 280px;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.dropdown-header {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: bold;
+    background-color: var(--background);
+    color: var(--text-main);
+    /* Dark Blue */
+}
+
+.dropdown-content {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    transition: background-color 0.2s;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background-color: var(--background);
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item .icon {
+    color: var(--warning);
+    background-color: #fff7ed;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+}
+
+.notification-item .text {
+    flex: 1;
+}
+
+.notification-item h4 {
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+    color: var(--primary);
+}
+
+.notification-item p {
+    font-size: 0.8rem;
+    color: var(--primary);
+    margin: 0;
+}
